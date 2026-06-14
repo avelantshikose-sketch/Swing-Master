@@ -1,0 +1,36 @@
+name: Swing-Master Bot
+
+on:
+  schedule:
+    # Swing mode - every 4 hours
+    - cron: '0 */4 * * *'
+    # Scalp mode - every 30 mins during London/NY session (13:00-17:00 UTC)
+    - cron: '*/30 13-17 * * 1-5'
+    # Scalp mode - every 30 mins during Asian session (00:00-04:00 UTC)
+    - cron: '*/30 0-4 * * 1-5'
+  workflow_dispatch: # Allows manual trigger
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run bot
+        env:
+          FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
+          TWELVE_KEY: ${{ secrets.TWELVE_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: node index.js
+        timeout-minutes: 10
